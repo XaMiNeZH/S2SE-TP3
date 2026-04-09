@@ -1,0 +1,539 @@
+\documentclass[12pt,a4paper]{article}
+
+% ─── Packages ───────────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{multirow}
+\usepackage{fancyhdr}
+\usepackage{mdframed}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{caption}
+
+\geometry{margin=2.5cm, top=3cm, bottom=3cm}
+
+% ─── Couleurs ────────────────────────────────────────────────────────────────
+\definecolor{darkblue}{HTML}{1a252f}
+\definecolor{mainblue}{HTML}{2980b9}
+\definecolor{lightblue}{HTML}{d6eaf8}
+\definecolor{pathred}{HTML}{c0392b}
+\definecolor{lightred}{HTML}{fdecea}
+\definecolor{darkgray}{HTML}{7f8c8d}
+\definecolor{codegray}{HTML}{f4f6f7}
+\definecolor{successgreen}{HTML}{27ae60}
+\definecolor{lightgreen}{HTML}{eafaf1}
+\definecolor{headerbg}{HTML}{2c3e50}
+
+% ─── Style listings — terminal ───────────────────────────────────────────────
+\lstdefinestyle{termstyle}{
+    basicstyle=\ttfamily\small\color{white},
+    backgroundcolor=\color{black!90},
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{black},
+    numbers=none,
+    showstringspaces=false,
+    tabsize=4,
+    xleftmargin=5pt,
+    xrightmargin=5pt,
+    aboveskip=6pt,
+    belowskip=6pt,
+}
+
+% ─── Style listings — code Bash numéroté ─────────────────────────────────────
+\lstdefinestyle{bashstyle}{
+    language=bash,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{mainblue}\bfseries,
+    commentstyle=\color{darkgray}\itshape,
+    stringstyle=\color{pathred},
+    numberstyle=\tiny\color{darkgray},
+    numbers=left,
+    stepnumber=1,
+    frame=single,
+    rulecolor=\color{mainblue!40},
+    backgroundcolor=\color{codegray},
+    breaklines=true,
+    tabsize=4,
+    showstringspaces=false,
+    morekeywords={fi,then,do,done,elif,esac,case,in,function,local,read,
+                  echo,exit,shift,mkdir,mv,cp,rm,ls,awk,grep,cut,date,
+                  sleep,uptime,free,useradd,getent,id,clear,break,touch,
+                  chmod,sudo},
+    xleftmargin=15pt,
+    aboveskip=6pt,
+    belowskip=6pt,
+}
+
+% ─── En-tête / pied de page ──────────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{darkgray}{Système d'exploitation Linux}}
+\fancyhead[R]{\small\textcolor{darkgray}{TP3 — Script Shell}}
+\fancyfoot[C]{\small\textcolor{darkgray}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{mainblue}\leaders\hrule height \headrulewidth\hfill}}
+
+% ─── Encadrés ────────────────────────────────────────────────────────────────
+\mdfdefinestyle{theorembox}{
+    linecolor=mainblue,
+    linewidth=1.5pt,
+    frametitlerule=true,
+    frametitlebackgroundcolor=mainblue,
+    frametitlefont=\bfseries\color{white},
+    backgroundcolor=lightblue!40,
+    roundcorner=4pt,
+    innertopmargin=8pt,
+    innerbottommargin=8pt
+}
+\mdfdefinestyle{resultbox}{
+    linecolor=pathred,
+    linewidth=1.5pt,
+    frametitlerule=true,
+    frametitlebackgroundcolor=pathred,
+    frametitlefont=\bfseries\color{white},
+    backgroundcolor=lightred!60,
+    roundcorner=4pt,
+    innertopmargin=8pt,
+    innerbottommargin=8pt
+}
+\mdfdefinestyle{definitionbox}{
+    linecolor=successgreen,
+    linewidth=1.5pt,
+    backgroundcolor=lightgreen!50,
+    roundcorner=4pt,
+    innertopmargin=8pt,
+    innerbottommargin=8pt
+}
+
+% ─── Hyperref ────────────────────────────────────────────────────────────────
+\hypersetup{
+    colorlinks=true,
+    linkcolor=mainblue,
+    filecolor=mainblue,
+    urlcolor=mainblue,
+    citecolor=mainblue
+}
+
+% ─── Macro image ─────────────────────────────────────────────────────────────
+\newcommand{\img}[2][0.95]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=#1\linewidth]{#2}
+  \end{figure}
+}
+
+% ════════════════════════════════════════════════════════════════════════════
+\begin{document}
+
+% ─── PAGE DE TITRE ───────────────────────────────────────────────────────────
+\begin{titlepage}
+    \begin{center}
+        \IfFileExists{ensetm logo.png}{
+            \includegraphics[width=0.5\textwidth]{ensetm logo.png}\\[0.3cm]
+        }{
+            \vspace{1cm}
+            {\Large\bfseries\color{darkblue} ENSET Mohammedia}\\[0.5cm]
+        }
+
+        {\LARGE\bfseries\color{darkblue}
+            École Normale Supérieure de l'Enseignement Technique de Mohammedia}\\[0.2cm]
+        {\large\bfseries\color{darkblue} Université Hassan II de Casablanca}\\[0.3cm]
+        {\large\itshape\color{darkgray} Département Mathématiques et Informatique}\\[0.4cm]
+
+        {\color{mainblue}\rule{12cm}{1.5pt}}\\[0.5cm]
+
+        {\Huge\bfseries\color{darkblue} Travaux Pratiques}\\[0.3cm]
+        {\LARGE\bfseries\color{mainblue} Système d'exploitation Linux}\\[0.2cm]
+        {\large\color{darkgray} TP3 — Script Shell}\\[0.2cm]
+        {\normalsize\color{darkgray} Création et manipulation de scripts Bash}\\[0.4cm]
+
+        {\color{mainblue}\rule{12cm}{1.5pt}}\\[1.5cm]
+
+        \vfill
+
+        \vfill
+
+        \begin{tabular}{rl}
+            \textbf{Réalisé par :}         & \textbf{EZ-ZAHERY Ahmed Amine} \\[0.2cm]
+            \textbf{Filière :}             & \textbf{1\textsuperscript{ère} année GLSID} \\[0.2cm]
+            \textbf{Établissement :}       & ENSET Mohammedia \\[0.2cm]
+            \textbf{Année universitaire :} & 2025--2026 \\
+        \end{tabular}
+
+        \vfill
+    \end{center}
+\end{titlepage}
+
+% ─── TABLE DES MATIÈRES ──────────────────────────────────────────────────────
+\tableofcontents
+\newpage
+
+% ════════════════════════════════════════════════════════════════════════════
+\section{Objectifs du TP 3}
+
+\begin{mdframed}[style=definitionbox]
+L'objectif de ce TP est de se familiariser avec la \textbf{création de scripts
+shell} sous Linux (Bash). Les exercices couvrent : les paramètres positionnels,
+les structures conditionnelles, la gestion de fichiers/répertoires, la gestion
+des utilisateurs, le monitoring système et la sauvegarde automatique.
+\end{mdframed}
+
+% ════════════════════════════════════════════════════════════════════════════
+\section{Exercice 1 — Paramètres}
+
+\subsection*{Énoncé}
+
+Créer un script \texttt{analyse.sh} qui affiche le nombre de paramètres,
+le nom du script, le 3\ieme{} paramètre et la liste complète des paramètres.
+
+\subsection*{Script : \texttt{analyse.sh}}
+
+\img{1.png}
+
+\begin{lstlisting}[style=bashstyle, caption={analyse.sh — analyse des paramètres positionnels}]
+#!/bin/bash
+# Script: analyse.sh
+
+echo "Bonjour, vous avez rentré $# paramètres."
+echo "Le nom du script est $0"
+echo "Le 3ème paramètre est $3"
+echo "Voici la liste des paramètres: $@"
+\end{lstlisting}
+
+\begin{mdframed}[style=definitionbox]
+\textbf{Variables spéciales Bash utilisées :}
+\begin{center}
+\begin{tabular}{|>{\ttfamily\bfseries}l|l|}
+\hline
+\rowcolor{headerbg}
+\textcolor{white}{\textbf{Variable}} & \textcolor{white}{\textbf{Signification}} \\
+\hline
+\$\#  & Nombre de paramètres passés au script \\
+\rowcolor{lightblue!30}
+\$0   & Nom du script \\
+\$3   & Valeur du 3\ieme{} paramètre \\
+\rowcolor{lightblue!30}
+\$@   & Liste de tous les paramètres \\
+\hline
+\end{tabular}
+\end{center}
+\end{mdframed}
+
+\subsection*{Exécution et résultat}
+
+\img{2.png}
+
+% ════════════════════════════════════════════════════════════════════════════
+\section{Exercice 2 — Appréciation}
+
+\subsection*{Énoncé}
+
+Créer un script qui demande une note à l'utilisateur en boucle et affiche
+l'appréciation correspondante. Quitter avec \texttt{q}.
+
+\subsection*{Script : \texttt{appreciation.sh}}
+
+\img{3.png}
+
+\begin{lstlisting}[style=bashstyle, caption={appreciation.sh — évaluation d'une note avec boucle}]
+#!/bin/bash
+
+while true; do
+    read -p "Saisir une note (ou 'q' pour quitter) : " note
+
+    if [ "$note" = "q" ]; then
+        break
+    fi
+
+    if [ "$note" -ge 16 ] && [ "$note" -le 20 ]; then
+        echo "très bien"
+    elif [ "$note" -ge 14 ] && [ "$note" -lt 16 ]; then
+        echo "bien"
+    elif [ "$note" -ge 12 ] && [ "$note" -lt 14 ]; then
+        echo "assez bien"
+    elif [ "$note" -ge 10 ] && [ "$note" -lt 12 ]; then
+        echo "moyen"
+    elif [ "$note" -lt 10 ]; then
+        echo "insuffisant"
+    else
+        echo "Note invalide (doit être entre 0 et 20)"
+    fi
+done
+\end{lstlisting}
+
+\begin{mdframed}[style=resultbox, frametitle={Table des appréciations}]
+\begin{center}
+\begin{tabular}{|c|l|}
+\hline
+\rowcolor{headerbg}
+\textcolor{white}{\textbf{Intervalle}} & \textcolor{white}{\textbf{Appréciation}} \\
+\hline
+$16 \leq n \leq 20$ & très bien \\
+\rowcolor{lightblue!30}
+$14 \leq n < 16$    & bien \\
+$12 \leq n < 14$    & assez bien \\
+\rowcolor{lightblue!30}
+$10 \leq n < 12$    & moyen \\
+$n < 10$            & insuffisant \\
+\hline
+\end{tabular}
+\end{center}
+\end{mdframed}
+
+\subsection*{Exécution et résultat}
+
+\img{4.png}
+
+% ════════════════════════════════════════════════════════════════════════════
+\section{Exercice 3 — Manipuler une corbeille}
+
+\subsection*{Énoncé}
+
+Écrire une commande \texttt{recycle.sh} qui gère une corbeille
+(\texttt{\$HOME/corbeille}) : \texttt{-l} pour lister, \texttt{-r} pour
+vider, ou déplacer des fichiers vers la corbeille.
+
+\subsection*{Script : \texttt{recycle.sh}}
+
+\img{5.png}
+
+\begin{lstlisting}[style=bashstyle, caption={recycle.sh — gestion d'une corbeille de fichiers}]
+#!/bin/bash
+
+CORBEILLE="$HOME/corbeille"
+
+# Création de la corbeille si elle n'existe pas
+if [ ! -d "$CORBEILLE" ]; then
+    mkdir "$CORBEILLE"
+fi
+
+case $1 in
+    -l)
+        ls -F "$CORBEILLE"
+        ;;
+    -r)
+        rm -rf "${CORBEILLE:?}"/*
+        ;;
+    *)
+        if [ $# -eq 0 ]; then
+            echo "Usage: recycle [-l | -r | fichier1 fichier2 ...]"
+        else
+            mv "$@" "$CORBEILLE"
+            echo "Fichiers déplacés vers $CORBEILLE"
+        fi
+        ;;
+esac
+\end{lstlisting}
+
+\subsection*{Exécution et résultat}
+
+\noindent On crée d'abord les fichiers de test, puis on les déplace vers la
+corbeille, on liste, on vide et on vérifie.
+
+\img{6.png}
+
+\img{7.png}
+
+% ════════════════════════════════════════════════════════════════════════════
+\section{Exercice 4 — Gestion des utilisateurs}
+
+\subsection*{Énoncé}
+
+Écrire un script \texttt{liste\_users.sh} avec un menu proposant :
+l'affichage des utilisateurs (UID $>$ 1000), la vérification d'existence
+et la création d'un nouvel utilisateur (réservé à root).
+
+\subsection*{Script : \texttt{liste\_users.sh}}
+
+\img{8.png}
+
+\begin{lstlisting}[style=bashstyle, caption={liste\_users.sh — gestion des utilisateurs}]
+#!/bin/bash
+
+echo "1. Afficher les utilisateurs (UID > 1000)"
+echo "2. Vérifier l'existence d'un utilisateur"
+echo "3. Créer un utilisateur"
+read -p "Choix : " choix
+
+case $choix in
+    1)
+        # Liste des logins avec UID > 1000
+        awk -F: '$3 > 1000 {print $1}' /etc/passwd
+        ;;
+    2)
+        read -p "Entrez le login ou l'UID : " id
+        if getent passwd "$id" > /dev/null; then
+            getent passwd "$id"
+        else
+            echo "L'utilisateur n'existe pas."
+        fi
+        ;;
+    3)
+        # Vérification root
+        if [ "$(id -u)" -ne 0 ]; then
+            echo "Erreur : ce script doit être exécuté par root."
+            exit 1
+        fi
+
+        read -p "Nom du nouvel utilisateur : " nom
+        # Vérifier si l'utilisateur existe déjà
+        if id "$nom" &>/dev/null; then
+            echo "L'utilisateur existe déjà."
+        else
+            # Vérifier le répertoire home
+            if [ -d "/home/$nom" ]; then
+                echo "Le répertoire /home/$nom existe déjà."
+            else
+                useradd -m -s /bin/bash "$nom"
+                echo "Utilisateur créé avec son répertoire personnel."
+            fi
+        fi
+        ;;
+esac
+\end{lstlisting}
+
+\subsection*{Exécution et résultat}
+
+\img{9.png}
+
+% ════════════════════════════════════════════════════════════════════════════
+\section{Exercice 5 — Monitoring système}
+
+\subsection*{Énoncé}
+
+Écrire \texttt{monitoring.sh} qui affiche périodiquement la charge du
+processeur, la mémoire disponible et l'heure. Prélèvements toutes les
+demi-secondes avec \texttt{sleep 0.5}.
+
+\subsection*{Script : \texttt{monitoring.sh}}
+
+\img{10.png}
+
+\begin{lstlisting}[style=bashstyle, caption={monitoring.sh — surveillance périodique CPU et mémoire}]
+#!/bin/bash
+# Script: monitoring.sh
+
+while true; do
+    clear
+    echo "--- Monitoring du $(date +'%H:%M:%S') ---"
+    echo "Charge Processeur :"
+    uptime | awk -F'load average:' '{ print $2 }'
+
+    echo -e "\nMémoire vive disponible :"
+    free -h | grep "Mem:" | awk '{print $4}'
+
+    sleep 0.5
+done
+\end{lstlisting}
+
+\begin{mdframed}[style=theorembox, frametitle={Commandes système utilisées}]
+\begin{center}
+\begin{tabular}{|>{\ttfamily\bfseries}l|l|}
+\hline
+\rowcolor{headerbg}
+\textcolor{white}{\textbf{Commande}} & \textcolor{white}{\textbf{Rôle}} \\
+\hline
+\texttt{date +'\%H:\%M:\%S'} & Heure courante \\
+\rowcolor{lightblue!30}
+\texttt{uptime} & Charge CPU (load average sur 1/5/15 min) \\
+\texttt{free -h} & Mémoire en format lisible (Gi, Mi) \\
+\rowcolor{lightblue!30}
+\texttt{sleep 0.5} & Pause de 0,5 s — prélèvement demi-seconde \\
+\texttt{clear} & Effacer l'écran entre chaque prélèvement \\
+\hline
+\end{tabular}
+\end{center}
+\end{mdframed}
+
+\subsection*{Exécution et résultat}
+
+\img{11.png}
+
+% ════════════════════════════════════════════════════════════════════════════
+\section{Exercice 6 — Sauvegarde automatique de fichiers}
+
+\subsection*{Énoncé}
+
+Créer un script qui copie tous les fichiers du répertoire courant dans
+\texttt{OLD/}, en ajoutant la date du jour au format
+\texttt{fichier\#YYYY-MM-DD} à chaque nom.
+
+\subsection*{Script : \texttt{sauvegarde.sh}}
+
+\img{12.png}
+
+\begin{lstlisting}[style=bashstyle, caption={sauvegarde.sh — sauvegarde datée des fichiers courants}]
+#!/bin/bash
+
+# Vérification et création du répertoire OLD
+if [ ! -d "OLD" ]; then
+    mkdir OLD
+fi
+
+DATE=$(date +%Y-%m-%d)
+
+# Copie des fichiers avec le nouveau format de nom
+for fichier in *; do
+    # On évite de copier le répertoire OLD lui-même ou le script
+    if [ -f "$fichier" ]; then
+        cp "$fichier" "OLD/${fichier}#${DATE}"
+    fi
+done
+
+echo "Sauvegarde terminée dans le dossier OLD."
+\end{lstlisting}
+
+\begin{mdframed}[style=definitionbox]
+\textbf{Format de nommage :}
+\[
+\texttt{OLD/}\underbrace{\texttt{fichier}}_{\text{nom original}}
+\texttt{\#}\underbrace{\texttt{2026-04-08}}_{\text{date du jour}}
+\]
+Exemple : \texttt{analyse.sh} $\rightarrow$ \texttt{OLD/analyse.sh\#2026-04-08}
+\end{mdframed}
+
+\subsection*{Exécution et résultat}
+
+\img{13.png}
+
+% ════════════════════════════════════════════════════════════════════════════
+\section{Conclusion}
+
+\begin{enumerate}[leftmargin=2em]
+    \item \textbf{analyse.sh} : utilisation des variables spéciales Bash
+          (\texttt{\$\#}, \texttt{\$0}, \texttt{\$3}, \texttt{\$@}) pour
+          analyser les paramètres positionnels.
+    \item \textbf{appreciation.sh} : boucle \texttt{while}/\texttt{break}
+          avec \texttt{if}/\texttt{elif} et comparaisons entières
+          (\texttt{-ge}, \texttt{-lt}, \texttt{-le}) pour évaluer une note.
+    \item \textbf{recycle.sh} : gestion d'une corbeille avec \texttt{case},
+          \texttt{mkdir}, \texttt{mv} et \texttt{rm -rf}.
+    \item \textbf{liste\_users.sh} : menu \texttt{case} avec lecture de
+          \texttt{/etc/passwd} via \texttt{awk}, vérification via
+          \texttt{getent} et création sécurisée via \texttt{useradd}.
+    \item \textbf{monitoring.sh} : surveillance périodique avec
+          \texttt{uptime}, \texttt{free -h}, \texttt{date} et
+          \texttt{sleep 0.5} pour des prélèvements toutes les demi-secondes.
+    \item \textbf{sauvegarde.sh} : copie automatique avec horodatage via
+          \texttt{date +\%Y-\%m-\%d} et boucle \texttt{for} sur les fichiers.
+\end{enumerate}
+
+\vspace{0.5cm}
+\begin{center}
+{\color{mainblue}\rule{0.6\linewidth}{0.5pt}}\\[0.2cm]
+{\textit{Fin du Rapport.}}
+\end{center}
+
+\end{document}
